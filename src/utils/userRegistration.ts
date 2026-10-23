@@ -3,21 +3,13 @@ import { Platform } from 'react-native';
 import Pusher from 'pusher-js';
 import { useGameStore } from '../state/gameStore';
 import { setAllLevelsUnlocked } from '../systems/levelManagementStore';
+import { getOrCreateSystemId } from './systemId';
 
 // Pusher instance for real-time level access updates
 let userChannel: any = null;
 let pusherInstance: Pusher | null = null;
 
-export async function getOrCreateSystemId(): Promise<string> {
-  let systemId = await AsyncStorage.getItem('game_system_id');
-  if (!systemId) {
-    const randomPart = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-    const timestampPart = Date.now().toString(36);
-    systemId = `SYS-${randomPart.toUpperCase()}-${timestampPart.toUpperCase()}`;
-    await AsyncStorage.setItem('game_system_id', systemId);
-  }
-  return systemId;
-}
+export { getOrCreateSystemId };
 
 export async function registerUserProfile() {
   try {

@@ -1,6 +1,6 @@
 import 'react-native-gesture-handler';
 
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
@@ -51,6 +51,7 @@ export type RootStackParamList = {
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 import { registerUserProfile } from './src/utils/userRegistration';
+import { initAnalytics, trackScreen } from './src/analytics/analytics';
 
 import * as SplashScreen from 'expo-splash-screen';
 
@@ -68,6 +69,7 @@ const linking = {
 SplashScreen.preventAutoHideAsync();
 
 export default function App() {
+  const navigationRef = useNavigationContainerRef();
   const versionConfig = useGameStore((s) => s.versionConfig);
 
   const [appIsReady, setAppIsReady] = useState(false);
@@ -96,6 +98,7 @@ export default function App() {
         console.warn(e);
       } finally {
         setAppIsReady(true);
+        initAnalytics();
         await SplashScreen.hideAsync();
       }
     };
@@ -162,7 +165,12 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <GestureHandlerRootView style={{ flex: 1 }}>
-        <NavigationContainer linking={linking}>
+        <NavigationContainer
+          ref={navigationRef}
+          linking={linking}
+          onReady={() => trackScreen(navigationRef.getCurrentRoute()?.name)}
+          onStateChange={() => trackScreen(navigationRef.getCurrentRoute()?.name)}
+        >
           <StatusBar style="dark" backgroundColor={theme.colors.bgPrimary} />
           <Stack.Navigator
             initialRouteName="Home"

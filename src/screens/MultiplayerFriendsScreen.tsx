@@ -43,6 +43,7 @@ import { registerUserProfile } from '../utils/userRegistration';
 import { adManager } from '../utils/ads';
 import { AdBanner } from '../components/AdBanner';
 import { useGameStore } from '../state/gameStore';
+import { trackEvent } from '../analytics/analytics';
 
 type MultiplayerStep = 'setup' | 'lobby' | 'game' | 'results';
 
@@ -347,6 +348,7 @@ export function MultiplayerFriendsScreen() {
       if (!response.ok) {
         throw new Error(resData?.data?.message || resData?.error || 'Request failed');
       }
+      trackEvent('room_join');
 
       const { roomCode: newCode, players: roomPlayers, level: newLevel, createdAt } = resData.data;
       if (createdAt) {
@@ -977,6 +979,7 @@ export function MultiplayerFriendsScreen() {
     setConnecting(true);
     try {
       const res = await apiPost('/api/create-room', { name: playerName.trim() });
+      trackEvent('room_create');
       const { roomCode: newCode, players: roomPlayers, level: newLevel, createdAt } = res.data;
       if (createdAt) {
         roomCreatedAtRef.current = createdAt;

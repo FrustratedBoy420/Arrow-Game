@@ -39,6 +39,7 @@ import { loadProfile, saveProfile, processMatchResult, prepareMatch } from '../g
 import { calculatePuzzleDifficulty } from '../game/apex/puzzleSelector';
 import type { ArrowNode, BoardState, LevelDefinition } from '../game/types';
 import { useGameStore } from '../state/gameStore';
+import { trackEvent } from '../analytics/analytics';
 import { theme } from '../theme/theme';
 import type { AppNavigation } from '../types/navigation';
 import { playCorrectFeedback, playWrongFeedback } from '../utils/feedback';
@@ -206,6 +207,7 @@ export function MultiplayerRandomScreen() {
   // ─── Searching animations ─────────────────────────────────────────
   useEffect(() => {
     if (matchState !== 'searching') return;
+    trackEvent('match_search', { mode: 'quick' });
 
     pulse1Scale.value = withRepeat(
       withTiming(2.8, { duration: 1500, easing: Easing.out(Easing.ease) }), -1, false

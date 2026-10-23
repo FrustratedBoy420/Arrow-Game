@@ -739,6 +739,11 @@ export const useGameStore = create<GameStore>()(
 
       recordMultiplayerBattle: (battleData) => {
         const { multiplayerHistory, playerTrophies } = get();
+        trackEvent('match_end', {
+          mode: battleData.roomCode === 'QUICK-1V1' ? 'quick' : 'friend',
+          outcome: battleData.outcome,
+          duration: battleData.durationSeconds
+        });
 
         const isWin = battleData.outcome === 'WIN';
         const trophyDelta = isWin ? 25 : battleData.outcome === 'LOSS' ? -12 : 0;
