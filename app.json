@@ -17,11 +17,23 @@
           "imageWidth": 200
         }
       ],
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-1466180289159501~2686527604",
+          "iosAppId": "ca-app-pub-1466180289159501~1458002511",
+          "delayAppMeasurementInit": true
+        }
+      ],
       "./plugins/withWebAssets"
     ],
     "android": {
       "package": "com.app.arrow_verse",
-      "permissions": ["android.permission.INTERNET", "android.permission.VIBRATE"],
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.VIBRATE",
+        "com.google.android.gms.permission.AD_ID"
+      ],
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.READ_EXTERNAL_STORAGE",

@@ -6,7 +6,9 @@ import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import * as Clipboard from 'expo-clipboard';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { BannerAd, BannerAdSize } from 'react-native-google-mobile-ads';
 import { buildLegacyMigrationScript } from './src/legacyMigration';
+import { ads } from './src/ads';
 
 /**
  * The whole game is the web build of arrow-game-web (`npm run build:app`), shipped offline in
@@ -43,7 +45,11 @@ type BridgeMessage =
   | { type: 'copy'; text: string }
   | { type: 'vibrate'; pattern: number | number[] }
   | { type: 'open'; url: string }
-  | { type: 'route'; hash: string; theme: string };
+  | { type: 'route'; hash: string; theme: string }
+  | { type: 'ad'; kind: 'rewarded' | 'interstitial'; placement: string; id: number };
+
+/** Mid-level or mid-match routes: no app-open ads and no banner there. */
+const IN_GAME = /^#\/(play\/\d+|daily\/play|rush\/play|arena\/(quick|friend)|join\/)/;
 
 /** arrowversemultiplayer://join/ABCD → "#/join/ABCD" */
 function hashFromDeepLink(url: string | null): string | null {
@@ -58,6 +64,22 @@ export default function App() {
   const route = useRef('#/');
   const [boot, setBoot] = useState<{ script: string; uri: string } | null>(null);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [inGame, setInGame] = useState(false);
+  const [bannerOn, setBannerOn] = useState(false);
+
+  /** Tells the page whether a rewarded video can be offered right now. */
+  const pushAdState = useCallback(() => {
+    web.current?.injectJavaScript(`window.__atgAds&&window.__atgAds.setState({rewarded:${ads.isRewardedReady}});true;`);
+  }, []);
+
+  useEffect(() => {
+    const off = ads.subscribe(() => {
+      pushAdState();
+      setBannerOn(ads.isBannerEnabled);
+    });
+    void ads.start(() => IN_GAME.test(route.current));
+    return off;
+  }, [pushAdState]);
 
   useEffect(() => {
     void (async () => {
@@ -115,8 +137,16 @@ export default function App() {
           break;
         case 'route':
           route.current = msg.hash.split('?')[0] ?? '#/';
+          setInGame(IN_GAME.test(route.current));
           setTheme(msg.theme === 'dark' ? 'dark' : 'light');
           break;
+        case 'ad': {
+          const done = (ok: boolean) =>
+            web.current?.injectJavaScript(`window.__atgAds&&window.__atgAds.resolve(${Number(msg.id)},${ok});true;`);
+          if (msg.kind === 'rewarded') void ads.showRewarded().then(done);
+          else void ads.showInterstitial().then(() => done(true));
+          break;
+        }
       }
     },
     [openExternal]
@@ -160,9 +190,15 @@ export default function App() {
             showsVerticalScrollIndicator={false}
             pullToRefreshEnabled={false}
             cacheEnabled
-            onLoadEnd={() => void SplashScreen.hideAsync().catch(() => {})}
+            onLoadEnd={() => {
+              void SplashScreen.hideAsync().catch(() => {});
+              pushAdState();
+            }}
             onRenderProcessGone={() => web.current?.reload()}
           />
+        )}
+        {bannerOn && !inGame && (
+          <BannerAd unitId={ads.unit('banner')} size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER} />
         )}
       </SafeAreaView>
     </SafeAreaProvider>
