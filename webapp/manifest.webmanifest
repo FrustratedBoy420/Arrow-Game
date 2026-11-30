@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "ArrowTheGame",
+  "short_name": "ArrowTheGame",
+  "description": "Tap the arrows that can escape and clear the board. Daily puzzles, Arrow Rush and live 1v1 battles.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f6f1e8",
+  "theme_color": "#f6f1e8",
+  "categories": ["games", "puzzle", "entertainment"],
+  "icons": [
+    { "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/img/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Continue playing", "url": "/play", "icons": [{ "src": "/img/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Daily Puzzle", "url": "/daily", "icons": [{ "src": "/img/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Arrow Rush", "url": "/rush", "icons": [{ "src": "/img/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Quick Match", "url": "/arena/quick", "icons": [{ "src": "/img/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

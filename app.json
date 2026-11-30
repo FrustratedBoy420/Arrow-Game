@@ -2,14 +2,12 @@
   "expo": {
     "name": "ArrowVerse-Multiplayer",
     "slug": "arrow-escape",
-    "version": "1.0.2",
+    "version": "2.0.0",
     "orientation": "portrait",
     "scheme": "arrowversemultiplayer",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",
-    "assetBundlePatterns": [
-      "**/*"
-    ],
+    "backgroundColor": "#F6F1E8",
     "plugins": [
       [
         "expo-splash-screen",
@@ -19,30 +17,22 @@
           "imageWidth": 200
         }
       ],
-      [
-        "react-native-google-mobile-ads",
-        {
-          "androidAppId": "ca-app-pub-1466180289159501~2686527604",
-          "iosAppId": "ca-app-pub-1466180289159501~1458002511"
-        }
-      ]
+      "./plugins/withWebAssets"
     ],
     "android": {
       "package": "com.app.arrow_verse",
-      "permissions": [
-        "android.permission.INTERNET",
-        "android.permission.MODIFY_AUDIO_SETTINGS",
-        "android.permission.READ_EXTERNAL_STORAGE",
+      "permissions": ["android.permission.INTERNET", "android.permission.VIBRATE"],
+      "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
-        "android.permission.SYSTEM_ALERT_WINDOW",
-        "android.permission.VIBRATE",
+        "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
-        "com.google.android.gms.permission.AD_ID"
+        "android.permission.SYSTEM_ALERT_WINDOW"
       ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#F6F1E8"
-      }
+      },
+      "softwareKeyboardLayoutMode": "resize"
     },
     "ios": {
       "bundleIdentifier": "com.app.arrowverse",
